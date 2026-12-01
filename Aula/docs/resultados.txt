@@ -1,0 +1,53 @@
+OK 401 GET /cursos
+OK 401 POST /login
+OK 200 POST /login
+OK 200 POST /login
+OK 200 POST /login
+OK 200 POST /login
+OK 403 GET /usuarios
+OK 403 GET /reporte
+OK 200 GET /reporte
+OK 200 GET /cursos
+OK 200 GET /cursos
+OK 404 GET /cursos/1
+OK 200 GET /cursos/1/alumnos
+OK 403 GET /cursos/1/alumnos
+OK 200 GET /gestion/cursos/1/participantes
+OK 403 GET /gestion/cursos/1/participantes
+OK 409 POST /gestion/cursos/1/docentes
+OK 400 POST /gestion/cursos/1/matriculas
+OK 409 DELETE /usuarios/1
+OK 201 POST /usuarios
+OK 200 GET /usuarios
+OK 200 PUT /usuarios/5
+OK 200 GET /usuarios
+OK 409 POST /usuarios
+OK 403 POST /cursos
+OK 201 POST /cursos
+OK 200 GET /cursos
+OK 200 PUT /cursos/3
+OK 200 GET /cursos/3
+OK 201 POST /cursos/1/notas
+OK 200 GET /cursos/1/notas
+OK 409 POST /cursos/1/notas
+OK 400 POST /cursos/1/notas
+OK 200 PUT /cursos/1/notas/2
+OK 200 GET /cursos/1/notas
+OK 404 GET /cursos/1/notas
+OK 204 DELETE /cursos/1/notas/2
+OK 204 DELETE /cursos/3
+OK 204 DELETE /usuarios/5
+OK 200 GET /usuarios
+OK 404 GET /cursos/3
+41 respuestas HTTP verificadas; datos temporales eliminados.
+OK Ruta privada sin sesión redirige al login
+OK Login y reporte del administrador
+OK LoginGuard devuelve al panel
+OK CRUD de usuarios desde la tabla
+OK CRUD de cursos desde la tabla
+OK Profesor registra nota y consulta el promedio
+OK RoleGuard rechaza URL administrativa
+OK Estudiante consulta su nota
+OK Curso ajeno fuera de alcance
+OK Ruta inexistente
+OK Expiración de la sesión y retorno al login

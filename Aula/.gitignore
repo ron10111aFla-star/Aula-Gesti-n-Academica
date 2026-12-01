@@ -1,0 +1,14 @@
+node_modules/
+.angular/
+dist/
+out-tsc/
+target/
+.env
+.env.*
+!.env.example
+.idea/
+.classpath
+.project
+.settings/
+__pycache__/
+*.log

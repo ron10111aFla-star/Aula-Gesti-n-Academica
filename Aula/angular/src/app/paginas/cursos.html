@@ -1,0 +1,70 @@
+<small>Catálogo académico</small>
+<div class="titulo">
+  <h1>{{admin?'Cursos':'Mis cursos'}}</h1>
+  @if(admin){<button (click)="abrir()">Nuevo curso</button>}
+</div>
+@if(abierto){
+<form class="editor" #f="ngForm" (ngSubmit)="guardar()">
+  <h2>{{id?'Editar curso':'Nuevo curso'}}</h2>
+  <div class="campos">
+    <label
+      >Nombre del curso<input
+        name="nombre"
+        [(ngModel)]="datos.nombre"
+        maxlength="150"
+        required
+    /></label>
+    <label
+      >Sección<select name="seccion" [(ngModel)]="datos.seccion" required>
+        @for(s of secciones;track s.id){
+        <option [ngValue]="s.id">{{s.nombre}}</option>
+        }
+      </select></label
+    >
+    <label
+      >Descripción<textarea
+        name="descripcion"
+        [(ngModel)]="datos.descripcion"
+        maxlength="2000"
+      ></textarea>
+    </label>
+  </div>
+  <div class="acciones">
+    <button [disabled]="f.invalid || ocupado || !datos.seccion">Guardar</button
+    ><button class="sec" type="button" (click)="abierto=false">Cancelar</button>
+  </div>
+</form>
+}
+<p role="status">{{aviso}}</p>
+<div class="tabla">
+  <table>
+    <thead>
+      <tr>
+        <th>Curso</th>
+        <th>Sección y periodo</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(c of filas;track c.id){
+      <tr>
+        <td><a [routerLink]="[c.id]">{{c.nombre}}</a></td>
+        <td>{{c.grupo}}</td>
+        <td>
+          <a [routerLink]="[c.id]">Ver detalle</a> @if(admin){<button
+            class="texto"
+            (click)="abrir(c)"
+          >
+            Editar</button
+          ><button class="texto peligro" (click)="eliminar(c)">Eliminar</button
+          >}
+        </td>
+      </tr>
+      } @empty{
+      <tr>
+        <td colspan="3">Sin cursos disponibles para esta cuenta.</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>

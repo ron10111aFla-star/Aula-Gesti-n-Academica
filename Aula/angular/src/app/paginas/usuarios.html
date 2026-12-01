@@ -1,0 +1,96 @@
+<small>Administración</small>
+<div class="titulo">
+  <h1>Usuarios</h1>
+  <button (click)="abrir()">Nuevo usuario</button>
+</div>
+@if(abierto){
+<form class="editor" #f="ngForm" (ngSubmit)="guardar()">
+  <h2>{{id?'Editar usuario':'Nuevo usuario'}}</h2>
+  <div class="campos">
+    <label
+      >DNI<input
+        [(ngModel)]="datos.dni"
+        name="dni"
+        required
+        pattern="[0-9]{8}"
+        maxlength="8"
+    /></label>
+    <label
+      >Nombres<input
+        [(ngModel)]="datos.nombre"
+        name="nombre"
+        required
+        maxlength="100"
+    /></label>
+    <label
+      >Apellidos<input
+        [(ngModel)]="datos.apellido"
+        name="apellido"
+        required
+        maxlength="100"
+    /></label>
+    <label
+      >Correo<input
+        [(ngModel)]="datos.email"
+        name="email"
+        type="email"
+        email
+        required
+        maxlength="150"
+    /></label>
+    <label
+      >Rol<select [(ngModel)]="datos.rol" name="rol" [disabled]="!!id">
+        <option [ngValue]="1">Administrador</option>
+        <option [ngValue]="2">Profesor</option>
+        <option [ngValue]="3">Estudiante</option>
+      </select></label
+    >
+    <label
+      >{{id?'Nueva contraseña (opcional)':'Contraseña (mínimo 8
+      caracteres)'}}<input
+        [(ngModel)]="datos.password"
+        name="clave"
+        type="password"
+        [required]="!id"
+        minlength="8"
+        autocomplete="new-password"
+    /></label>
+  </div>
+  <div class="acciones">
+    <button [disabled]="f.invalid || ocupado">Guardar</button
+    ><button type="button" class="sec" (click)="abierto=false">Cancelar</button>
+  </div>
+</form>
+}
+<p role="status">{{aviso}}</p>
+<div class="tabla">
+  <table>
+    <thead>
+      <tr>
+        <th>Apellidos y nombres</th>
+        <th>DNI</th>
+        <th>Correo</th>
+        <th>Rol</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(u of filas;track u.id){
+      <tr>
+        <td>{{u.apellido}}, {{u.nombre}}</td>
+        <td>{{u.dni}}</td>
+        <td>{{u.email}}</td>
+        <td>{{u.rol | nombreRol}}</td>
+        <td>
+          <button class="texto" (click)="abrir(u)">Editar</button
+          ><button class="texto peligro" (click)="eliminar(u)">Eliminar</button>
+        </td>
+      </tr>
+      } @empty{
+      <tr>
+        <td colspan="5">Sin usuarios para mostrar.</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,133 @@
+<a routerLink="/dashboard/cursos">← Cursos</a>
+<p role="status">{{aviso}}</p>
+@if(curso){<small>Sección {{curso.grupo}}</small>
+<h1>{{curso.nombre}}</h1>
+<p>{{curso.descripcion}}</p>
+@if(admin){
+<details>
+  <summary>Asignaciones y matrículas ({{participantes.length}})</summary>
+  <ul>
+    @for(p of participantes;track p.dni){
+    <li>{{p.perfil}} · {{p.nombre}} ({{p.dni}})</li>
+    }
+  </ul>
+  <form #v="ngForm" (ngSubmit)="vincular()">
+    <div class="campos">
+      <label
+        >Operación<select name="tipo" [(ngModel)]="tipo">
+          <option value="docentes">Asignar profesor al curso</option>
+          <option value="matriculas">
+            Matricular estudiante en la sección
+          </option>
+        </select></label
+      >
+      <label
+        >DNI del participante<input
+          name="dni"
+          [(ngModel)]="dni"
+          required
+          pattern="[0-9]{8}"
+          maxlength="8"
+      /></label>
+    </div>
+    <p>La matrícula da acceso a todos los cursos de esta sección.</p>
+    <button [disabled]="v.invalid || ocupado">Registrar vínculo</button>
+  </form>
+</details>
+} @if(profesor){
+<details>
+  <summary>Alumnos matriculados ({{alumnos.length}})</summary>
+  <ul>
+    @for(a of alumnos;track a.id){
+    <li>{{a.nombre}}</li>
+    }
+  </ul>
+</details>
+}
+<div class="titulo">
+  <h2>Evaluaciones</h2>
+  @if(profesor){<button (click)="abrir()" [disabled]="!alumnos.length">
+    Registrar nota</button
+  >}
+</div>
+@if(abierto){
+<form class="editor" #f="ngForm" (ngSubmit)="guardar()">
+  <div class="campos">
+    <label
+      >Estudiante<select
+        name="alumno"
+        [(ngModel)]="datos.alumno"
+        [disabled]="!!editando"
+      >
+        @for(a of alumnos;track a.id){
+        <option [ngValue]="a.id">{{a.nombre}}</option>
+        }
+      </select></label
+    >
+    <label
+      >Número de evaluación<select name="numero" [(ngModel)]="datos.numero">
+        @for(i of [1,2,3];track i){
+        <option [ngValue]="i">{{i}}</option>
+        }
+      </select></label
+    >
+    <label
+      >Evaluación<input
+        name="nombre"
+        required
+        maxlength="100"
+        [(ngModel)]="datos.nombre"
+    /></label>
+    <label
+      >Calificación (0–20)<input
+        name="calificacion"
+        type="number"
+        required
+        min="0"
+        max="20"
+        step="0.01"
+        [(ngModel)]="datos.calificacion"
+    /></label>
+  </div>
+  <div class="acciones">
+    <button [disabled]="f.invalid || ocupado">Guardar</button
+    ><button class="sec" type="button" (click)="abierto=false">Cancelar</button>
+  </div>
+</form>
+}
+<div class="tabla">
+  <table>
+    <thead>
+      <tr>
+        <th>Estudiante</th>
+        <th>Evaluación</th>
+        <th>Nota</th>
+        <th>Promedio actual</th>
+        @if(profesor){
+        <th>Acciones</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for(n of filas;track n.id){
+      <tr>
+        <td>{{n.estudiante}}</td>
+        <td>{{n.numero}} · {{n.nombre}}</td>
+        <td [notaBaja]="n.calificacion">{{n.calificacion}}</td>
+        <td>{{n.promedio}}</td>
+        @if(profesor){
+        <td>
+          <button class="texto" (click)="abrir(n)">Editar</button
+          ><button class="texto peligro" (click)="quitar(n)">Eliminar</button>
+        </td>
+        }
+      </tr>
+      } @empty{
+      <tr>
+        <td colspan="4">Todavía no hay evaluaciones registradas.</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+}

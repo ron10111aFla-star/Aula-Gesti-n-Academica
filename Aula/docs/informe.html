@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Aula · Informe técnico</title><style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;background:#dce3dd;color:#1e342d;font:10.5pt/1.48 "DejaVu Sans",Arial,sans-serif}.pagina{position:relative;background:white;width:210mm;min-height:297mm;margin:5mm auto;padding:15mm 17mm 18mm;break-after:page}.pagina:last-of-type{break-after:auto}.cab,.pie{display:flex;justify-content:space-between;align-items:center;font-size:8pt;letter-spacing:.06em}.cab{border-bottom:1px solid #afc5b8;padding-bottom:3mm;color:#345b4a}.pie{position:absolute;bottom:10mm;left:17mm;right:17mm;border-top:1px solid #bbcbbf;padding-top:2mm;color:#3e5c4b}.k{display:block;text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:8pt;color:#427257;margin:8mm 0 2mm}h1,h2,h3,p{margin:0 0 3mm}h1,h2{font:normal 27pt/1.08 Georgia,"DejaVu Serif",serif;letter-spacing:-.035em}h1{font-size:35pt}h3{font-size:12pt;color:#29503b;margin-top:5mm}.banda{background:#e6efe7;border-left:3px solid #4f795a;padding:4mm;margin:4mm 0}.stats{display:flex;gap:3mm;margin:5mm 0}.stats div{flex:1;padding:3mm;background:#eff3eb}.stats b{display:block;font:22pt Georgia,serif;color:#255840}.stats span{font-size:8.5pt}table{width:100%;border-collapse:collapse;margin:3mm 0;font-size:9pt}th,td{padding:2.6mm 2mm;vertical-align:top;text-align:left;border-bottom:1px solid #d5e0d8}th{background:#e8eee7;color:#254e3a;font-size:8.5pt}code{font:9pt "DejaVu Sans Mono",monospace;overflow-wrap:anywhere}.compact td{padding:2mm}.edit{color:#305d48}.nota{font-size:9pt;color:#44574c}ol{padding-left:6mm}li{padding-left:1mm;margin-bottom:2mm}a{color:#1c5d48}@media print{body{background:white}.pagina{margin:0;height:297mm;min-height:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<section class="pagina"><div class="cab"><b>IDAT · DESARROLLO DE INTERFACES 3</b><span>Evaluación final</span></div>
+<span class="k">Informe técnico · aplicación web</span><h1>Aula<br>Gestión académica</h1>
+<p>Una SPA para administrar usuarios y cursos, distribuir la carga docente y consultar evaluaciones desde una sola plataforma.</p>
+<div class="stats"><div><b>3</b><span>Roles de acceso</span></div><div><b>9</b><span>Tablas relacionadas</span></div><div><b>3</b><span>Evaluaciones por alumno y curso como máximo</span></div></div>
+<h3>Del proceso manual al registro compartido</h3><p>La institución registraba cursos y usuarios en distintas plataformas. En Aula, el administrador matricula a un estudiante en una sección, el profesor registra una evaluación en su curso asignado y el estudiante ve el resultado en su propia sesión. Los tres trabajan sobre el mismo registro en MySQL.</p>
+<table><tr><th>Perfil</th><th>Funciones implementadas</th></tr>
+<tr><td>Administrador</td><td>Resumen de usuarios, cursos, matrículas y notas. Alta, consulta, edición y eliminación de usuarios y cursos. Asignación de docentes y matrícula por sección.</td></tr>
+<tr><td>Profesor</td><td>Consulta de cursos asignados y alumnos matriculados. Alta, edición y eliminación de notas en sus cursos.</td></tr>
+<tr><td>Estudiante</td><td>Consulta de cursos de sus secciones, evaluaciones propias y promedio actual.</td></tr></table>
+<div class="banda"><b>Repositorio GitHub del equipo</b><br><span id="repo" class="edit" contenteditable="true">Pendiente de incorporar la URL del repositorio.</span></div>
+<p class="nota"><b>Integrantes</b><br><span class="edit" contenteditable="true">Completar con los nombres de los tres integrantes.</span></p>
+<div class="pie"><span>Aula / Proyecto académico</span><b>01 / 04</b></div></section>
+<section class="pagina"><div class="cab"><b>ANGULAR</b><span>Navegación y seguridad</span></div><span class="k">Implementación de la SPA</span><h2>Rutas, guards y sesión</h2>
+<p>La raíz redirige al dashboard. Cada panel se carga bajo demanda según el rol. El componente contenedor mantiene el menú y renderiza sus rutas hijas en un <code>router-outlet</code>.</p>
+<table class="compact"><tr><th>Ruta</th><th>Guard y comportamiento</th></tr>
+<tr><td><code>/login</code></td><td>LoginGuard permite entrar sin sesión o devuelve al usuario autenticado a su panel.</td></tr>
+<tr><td><code>/dashboard</code></td><td>AuthGuard comprueba que existe una sesión vigente. Redirige a login si falta o caducó.</td></tr>
+<tr><td><code>/dashboard/admin</code><br><code>/dashboard/profesor</code><br><code>/dashboard/estudiante</code></td><td>RoleGuard compara el rol con los permitidos en la ruta. Cada rol carga su propio componente con <code>loadComponent</code>.</td></tr>
+<tr><td><code>/dashboard/usuarios</code></td><td>Solo administrador. Se muestra el formulario y la tabla de usuarios.</td></tr>
+<tr><td><code>/dashboard/cursos</code><br><code>/dashboard/cursos/:id</code></td><td>La rama se importa con <code>loadChildren</code>. El parámetro identifica al curso y la API comprueba el alcance del usuario.</td></tr>
+<tr><td><code>/denegado</code> y <code>**</code></td><td>Vistas de acceso denegado y página inexistente con retorno al panel.</td></tr></table>
+<h3>Cómo viaja el JWT</h3><ol>
+<li>Angular envía DNI y contraseña al login. Spring busca una cuenta activa, comprueba el hash BCrypt y devuelve un JWT firmado con HS256. El token caduca en una hora.</li>
+<li>AuthService conserva la sesión en <code>sessionStorage</code> y programa su vencimiento. El interceptor añade <code>Authorization: Bearer …</code> a las peticiones privadas de la API.</li>
+<li>Spring comprueba la firma y la caducidad y obtiene de MySQL el rol y la versión vigente de la cuenta. El servidor limita los cursos y notas que devuelve según esa identidad.</li>
+<li>Un 401 limpia la sesión y dirige al login. Un 403 abre la vista de acceso denegado. Cerrar sesión retira el token del navegador. Cambiar la contraseña invalida la versión anterior en el servidor.</li></ol>
+<p class="nota"><b>Código para exponer</b> · <code>routes.ts</code>, <code>cursos.routes.ts</code>, <code>core/seguridad.ts</code>, <code>Cuenta.java</code> y <code>Seguridad.java</code>.</p>
+<div class="pie"><span>Aula / Desarrollo de Interfaces 3</span><b>02 / 04</b></div></section>
+<section class="pagina"><div class="cab"><b>SPRING BOOT + MYSQL</b><span>Contrato y persistencia</span></div><span class="k">Interacción con la API</span><h2>Servicios y datos</h2>
+<p>Los servicios tipados de Angular encapsulan HttpClient y devuelven Observables. Spring usa consultas parametrizadas con <code>JdbcTemplate</code>. Todas las rutas de la tabla llevan el prefijo <code>/api</code>.</p>
+<table class="compact"><tr><th>Método y recurso</th><th>Resultado y alcance</th></tr>
+<tr><td>POST <code>/login</code></td><td>Recibe DNI y contraseña. Devuelve token, nombre, rol y momento de expiración.</td></tr>
+<tr><td>GET, POST <code>/usuarios</code><br>PUT, DELETE <code>/usuarios/{id}</code></td><td>Lista y mantenimiento administrativo. DNI y correo únicos. Se crea el perfil académico correspondiente en la misma transacción.</td></tr>
+<tr><td>GET, POST <code>/cursos</code><br>GET, PUT, DELETE <code>/cursos/{id}</code></td><td>Lectura según alcance. Solo el administrador crea, actualiza y elimina.</td></tr>
+<tr><td>GET <code>/secciones</code>, <code>/reporte</code></td><td>Opciones del formulario y totales del panel administrativo.</td></tr>
+<tr><td>GET <code>/cursos/{id}/alumnos</code></td><td>Lista de estudiantes matriculados, para el profesor asignado.</td></tr>
+<tr><td>GET, POST <code>/cursos/{id}/notas</code><br>PUT, DELETE <code>/cursos/{id}/notas/{nota}</code></td><td>El profesor modifica notas. El estudiante solo obtiene las propias. El administrador puede consultar las del curso.</td></tr>
+<tr><td>GET <code>/gestion/cursos/{id}/participantes</code><br>POST a <code>…/docentes</code> o <code>…/matriculas</code></td><td>El administrador consulta participantes, asigna un docente al curso o matricula a un alumno en su sección mediante DNI.</td></tr></table>
+<h3>Relaciones del diagrama de clase</h3>
+<p><b>Identidad.</b> Cada usuario tiene un rol y, cuando corresponde, un perfil único en docente o alumno. La asignación une docente y curso. La matrícula une alumno y sección. Cada curso pertenece a una sección.</p>
+<p><b>Evaluación.</b> Nota_curso relaciona alumno y curso. Su número (1 a 3) es único por pareja. El promedio divide la suma de notas ponderadas por la suma de sus pesos. Con peso 1 en cada registro, 16 y 18 producen 17.</p>
+<p><b>Integridad.</b> Las claves foráneas protegen el historial. Las inserciones duplicadas o bajas con relaciones vigentes devuelven 409. La matrícula comprueba la capacidad de la sección dentro de una transacción.</p>
+<div class="pie"><span>Aula / Desarrollo de Interfaces 3</span><b>03 / 04</b></div></section>
+<section class="pagina"><div class="cab"><b>VERIFICACIÓN</b><span>Resultados de ejecución</span></div><span class="k">Pruebas funcionales</span><h2>Resultados observados</h2>
+<p>La SPA se ejecutó contra Spring Boot y MySQL Community Server 8.4.13 en una base temporal con los datos de demostración. El navegador usó la interfaz Angular y su proxy de desarrollo.</p>
+<div class="stats"><div><b>41</b><span>Respuestas HTTP verificadas</span></div><div><b>11</b><span>Recorridos de navegador aprobados</span></div></div>
+<table class="compact"><tr><th>Escenario</th><th>Evidencia obtenida</th></tr>
+<tr><td>Entrada y sesión</td><td>Ruta privada sin sesión redirigió a login. Credenciales incorrectas devolvieron 401. La visita a login con sesión regresó al panel. El reloj simulado del navegador activó la salida al vencer la sesión.</td></tr>
+<tr><td>Permisos y alcance</td><td>El profesor recibió 403 al consultar el reporte. El estudiante recibió 403 al consultar usuarios y 404 al solicitar un curso ajeno. La URL administrativa abrió la vista de acceso denegado.</td></tr>
+<tr><td>CRUD completo</td><td>Alta 201, edición 200 y baja 204 para usuarios y cursos temporales. La tabla reflejó los cambios. El curso eliminado devolvió 404.</td></tr>
+<tr><td>Matrículas y vínculos</td><td>La lista administrativa mostró dos participantes del curso inicial. La asignación repetida devolvió 409. Intentar matricular por el DNI de un administrador devolvió 400.</td></tr>
+<tr><td>Evaluaciones y promedio</td><td>Con 16 y 18 se obtuvo 17. Al editar 18 a 20 se obtuvo 18. La evaluación duplicada devolvió 409 y el número 4 devolvió 400. El estudiante vio su nota sin controles de edición.</td></tr>
+<tr><td>Navegación de respaldo</td><td>Una URL inexistente mostró la página de recuperación. Los recorridos terminaron sin errores JavaScript no controlados.</td></tr></table>
+<h3>Cómo reproducirlo durante la exposición</h3><p>Ejecutar los dos scripts SQL en orden, iniciar Spring en 9090 y Angular en 4200. La guía README incluye las cuentas, las variables de entorno y los comandos para repetir ambas pruebas.</p>
+<p class="nota"><b>Evidencia en el proyecto</b> · <code>pruebas/api.py</code>, <code>pruebas/navegador.py</code> y <code>docs/resultados.txt</code>. Se verificaron la compilación de producción Angular y el empaquetado Maven para Java 17.</p>
+<div class="pie"><span>Aula / Desarrollo de Interfaces 3</span><b>04 / 04</b></div></section>
+<script>
+window.addEventListener('beforeprint',()=>{const el=document.getElementById('repo');const url=el.textContent.trim();if(/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(url)){const a=document.createElement('a');a.href=url;a.textContent=url;el.replaceChildren(a);}});
+</script></body></html>
