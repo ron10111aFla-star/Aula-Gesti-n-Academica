@@ -1,7 +1,7 @@
 <small>Catálogo académico</small>
 <div class="titulo">
   <h1>{{admin?'Cursos':'Mis cursos'}}</h1>
-  @if(admin){<button (click)="abrir()">Nuevo curso</button>}
+  @if(admin){<button [disabled]="ocupado" (click)="abrir()">Nuevo curso</button>}
 </div>
 @if(abierto){
 <form class="editor" #f="ngForm" (ngSubmit)="guardar()">
@@ -15,7 +15,8 @@
         required
     /></label>
     <label
-      >Sección<select name="seccion" [(ngModel)]="datos.seccion" required>
+      >Sección<select name="seccion" [(ngModel)]="datos.seccion" [disabled]="ocupado" required>
+        <option [ngValue]="0" disabled>Selecciona una sección</option>
         @for(s of secciones;track s.id){
         <option [ngValue]="s.id">{{s.nombre}}</option>
         }
@@ -30,10 +31,24 @@
     </label>
   </div>
   <div class="acciones">
-    <button [disabled]="f.invalid || ocupado || !datos.seccion">Guardar</button
-    ><button class="sec" type="button" (click)="abierto=false">Cancelar</button>
+    <button type="button" class="sec" [disabled]="ocupado || creandoSeccion" (click)="iniciarSeccion()">Nueva sección</button>
+    <button type="button" class="sec peligro" [disabled]="ocupado || creandoSeccion || !datos.seccion" (click)="eliminarSeccion()">Eliminar sección</button>
+    <button [disabled]="creandoSeccion || f.invalid || ocupado || !datos.seccion">Guardar</button
+    ><button class="sec" type="button" [disabled]="ocupado" (click)="abierto=false">Cancelar</button>
   </div>
 </form>
+@if(creandoSeccion){
+<form class="editor" #s="ngForm" (ngSubmit)="guardarSeccion()">
+  <h2>Nueva sección</h2>
+  <div class="campos">
+    <label>Nombre de la sección<input name="grupo" required maxlength="50" [(ngModel)]="seccionNueva.nombre"></label>
+    <label>Período académico<input name="periodo" placeholder="2026-II" required maxlength="20" [(ngModel)]="seccionNueva.periodo"></label>
+    <label>Cupo máximo<input name="capacidad" type="number" min="1" max="2147483647" step="1" required [(ngModel)]="seccionNueva.capacidad"></label>
+  </div>
+  <div class="acciones"><button [disabled]="s.invalid || ocupado || seccionNueva.capacidad % 1 !== 0">Crear sección</button>
+  <button type="button" class="sec" [disabled]="ocupado" (click)="creandoSeccion=false">Cancelar sección</button></div>
+</form>
+}
 }
 <p role="status">{{aviso}}</p>
 <div class="tabla">

@@ -1,6 +1,6 @@
 import { inject, Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
-import { Usuario, Curso, Opcion, Nota, Reporte } from "./modelos";
+import { FilaLibreta, Usuario, Curso, Opcion, Nota, Reporte } from "./modelos";
 
 abstract class Recurso<T, W> {
   protected http = inject(HttpClient);
@@ -34,6 +34,12 @@ export class CursosService extends Recurso<Curso, Omit<Curso, "id" | "grupo">> {
   }
   detalle(id: number) {
     return this.http.get<Curso>(this.ruta + "/" + id);
+  }
+  eliminarSeccion(id: number) {
+    return this.http.delete<void>("/api/secciones/" + id);
+  }
+  crearSeccion(datos: { nombre: string; periodo: string; capacidad: number }) {
+    return this.http.post<Opcion>("/api/secciones", datos);
   }
   secciones() {
     return this.http.get<Opcion[]>("/api/secciones");
@@ -79,9 +85,34 @@ export class VinculosService {
       "/api/gestion/cursos/" + curso + "/participantes",
     );
   }
+  retirar(curso: number, tipo: "docentes" | "matriculas", dni: string) {
+    return this.http.delete<void>("/api/gestion/cursos/" + curso + "/" + tipo + "/" + encodeURIComponent(dni));
+  }
   agregar(curso: number, tipo: "docentes" | "matriculas", dni: string) {
     return this.http.post<void>("/api/gestion/cursos/" + curso + "/" + tipo, {
       dni,
+    });
+  }
+}
+
+@Injectable({ providedIn: "root" })
+export class LibretaService {
+  private http = inject(HttpClient);
+
+  private ruta(curso: number) {
+    return "/api/cursos/" + curso + "/libreta";
+  }
+
+  listar(curso: number) {
+    return this.http.get<FilaLibreta[]>(this.ruta(curso));
+  }
+
+  guardar(curso: number, fila: FilaLibreta, parcial: number | null, examenFinal: number | null) {
+    return this.http.put<void>(this.ruta(curso) + "/" + fila.alumno + "/" + fila.bimestre, {
+      parcial,
+      examenFinal,
+      parcialAnterior: fila.parcial,
+      finalAnterior: fila.examenFinal
     });
   }
 }

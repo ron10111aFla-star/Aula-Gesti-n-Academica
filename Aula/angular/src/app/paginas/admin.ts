@@ -23,7 +23,13 @@ import { mensaje } from "../core/seguridad";
     <div class="acciones">
       <a class="boton" routerLink="../usuarios">Gestionar usuarios</a
       ><a class="boton sec" routerLink="../cursos">Gestionar cursos</a>
-    </div>`,
+    </div>
+    <details><summary>Cuentas de demostración</summary>
+      <p>Datos iniciales del entorno de clase. Contraseña común: <code>AulaDemo2026!</code></p>
+      <table><thead><tr><th>Perfil</th><th>DNI</th></tr></thead><tbody>
+        <tr><td>Administrador</td><td>71000001</td></tr><tr><td>Profesor</td><td>71000002</td></tr>
+        <tr><td>Estudiante A</td><td>71000003</td></tr><tr><td>Estudiante B</td><td>71000004</td></tr>
+      </tbody></table></details>`,
 })
 export class Admin {
   r?: Reporte;

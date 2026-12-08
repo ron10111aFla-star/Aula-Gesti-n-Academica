@@ -1,0 +1,46 @@
+<div class="titulo">
+  <h2>Libreta de notas</h2>
+  <label>Bimestre<select aria-label="Bimestre" [(ngModel)]="bimestre" [disabled]="!!editando">
+    @for (n of [1,2,3,4]; track n) {<option [ngValue]="n">Bimestre {{n}}</option>}
+  </select></label>
+</div>
+<p>El resultado bimestral se calcula cuando están registradas ambas notas.</p>
+<p role="status">{{aviso}}</p>
+<div class="tabla"><form #form="ngForm" (ngSubmit)="guardar()"><table>
+<thead><tr><th>Estudiante</th><th>Parcial · 40 %</th><th>Final · 60 %</th><th>Resultado / 20</th>@if(editable){<th>Acciones</th>}</tr></thead>
+<tbody>
+@for(f of visibles; track f.alumno){
+<tr><td>{{f.estudiante}}
+@if(f.historica !== null){<span class="fecha">Histórica · {{f.tituloHistorico}} — {{f.historica}}</span>}</td>
+<td>@if(editando === f){<input name="parcial" aria-label="Nota parcial" type="number" min="0" max="20" step="0.01" [(ngModel)]="parcial">}
+@else{<strong [notaBaja]="f.parcial">{{f.parcial ?? '--'}}</strong>}
+@if(f.registroParcial){<span class="fecha">Registro {{f.registroParcial | date:'dd/MM/yyyy HH:mm:ss':'-0500'}}</span>}@else{<span class="fecha">No calificado</span>}
+@if(f.edicionParcial){<span class="fecha">Edición {{f.edicionParcial | date:'dd/MM/yyyy HH:mm:ss':'-0500'}}</span>}</td>
+<td>@if(editando === f){<input name="final" aria-label="Nota final" type="number" min="0" max="20" step="0.01" [(ngModel)]="final">}
+@else{<strong [notaBaja]="f.examenFinal">{{f.examenFinal ?? '--'}}</strong>}
+@if(f.registroFinal){<span class="fecha">Registro {{f.registroFinal | date:'dd/MM/yyyy HH:mm:ss':'-0500'}}</span>}@else{<span class="fecha">No calificado</span>}
+@if(f.edicionFinal){<span class="fecha">Edición {{f.edicionFinal | date:'dd/MM/yyyy HH:mm:ss':'-0500'}}</span>}</td>
+<td><b [notaBaja]="f.resultado">{{f.resultado ?? '--'}}</b>@if(f.resultado === null){<span class="fecha">No calificado</span>}</td>
+@if(editable){<td>@if(editando === f){<button [disabled]="form.invalid || ocupado">Guardar</button>
+<button type="button" class="texto" [disabled]="ocupado" (click)="editando=undefined">Cancelar</button>}
+@else{<button type="button" class="sec" [disabled]="!!editando" (click)="editar(f)">Editar notas</button>}</td>}</tr>
+}@empty{<tr><td colspan="5">Sin estudiantes matriculados para mostrar.</td></tr>}
+</tbody></table></form></div>
+<p class="fecha">Fecha y hora de Lima (UTC−5). @if(editando){Deja una casilla vacía para marcar esa evaluación como pendiente.}</p>
+@if(filas.length){
+<article class="grafico">
+<div class="titulo"><h3>Evolución del resultado bimestral</h3>
+<label>Estudiante<select aria-label="Estudiante" [(ngModel)]="alumno">@for(f of visibles; track f.alumno){<option [ngValue]="f.alumno">{{f.estudiante}}</option>}</select></label></div>
+<svg viewBox="0 0 560 195" role="img" aria-label="Resultados de los cuatro bimestres, escala de cero a veinte">
+@for(n of [0,5,10,15,20]; track n){
+<line x1="42" x2="520" [attr.y1]="y(n)" [attr.y2]="y(n)" stroke="#d5e0ed"/>
+<text x="26" [attr.y]="y(n)+4" text-anchor="end">{{n}}</text>}
+@for(f of serie; track f.bimestre; let i=$index){
+<text [attr.x]="65+i*145" y="182" text-anchor="middle">Bim. {{f.bimestre}}</text>
+@if(f.resultado !== null){
+@if(i>0 && serie[i-1].resultado !== null){<line [attr.x1]="65+(i-1)*145" [attr.y1]="y(serie[i-1].resultado!)" [attr.x2]="65+i*145" [attr.y2]="y(f.resultado)" stroke="#205ab9" stroke-width="3"/>}
+<circle [attr.cx]="65+i*145" [attr.cy]="y(f.resultado)" r="5" fill="#205ab9"/>
+<text [attr.x]="65+i*145" [attr.y]="y(f.resultado)-10" text-anchor="middle">{{f.resultado}}</text>
+}}
+</svg><p class="fecha">Cada punto representa un bimestre con ambas evaluaciones registradas.</p>
+</article>}

@@ -47,6 +47,8 @@ CREATE TABLE IF NOT EXISTS nota_curso (
  numero TINYINT NOT NULL CHECK(numero BETWEEN 1 AND 3), nombre_evaluacion VARCHAR(100) NOT NULL,
  calificacion DECIMAL(5,2) NOT NULL CHECK(calificacion BETWEEN 0 AND 20),
  ponderacion DECIMAL(5,2) NOT NULL DEFAULT 1 CHECK(ponderacion > 0),
- fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE(id_curso,id_alumno,numero),
+ bimestre TINYINT NOT NULL DEFAULT 1 CHECK(bimestre BETWEEN 1 AND 4),
+ fecha_actualizacion TIMESTAMP NULL, fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_nota_bimestre(id_curso,id_alumno,bimestre,numero),
  FOREIGN KEY (id_curso) REFERENCES curso(id_curso), FOREIGN KEY (id_alumno) REFERENCES alumno(id_alumno)
 );

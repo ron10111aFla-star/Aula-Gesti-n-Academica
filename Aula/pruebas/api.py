@@ -51,6 +51,23 @@ def pruebas():
     pedir("POST", "/gestion/cursos/1/docentes", admin, {"dni":"71000002"}, 409)
     pedir("POST", "/gestion/cursos/1/matriculas", admin, {"dni":"71000001"}, 400)
     pedir("DELETE", "/usuarios/1", admin, esperado=409)
+    libreta = "/cursos/1/libreta"
+    ruta_b2 = libreta + "/1/2"
+    def cambio(p, f, anterior_p=None, anterior_f=None):
+        return dict(parcial=p, examenFinal=f, parcialAnterior=anterior_p, finalAnterior=anterior_f)
+    assert all(f["resultado"] is None for f in pedir("GET", "/cursos/2/libreta", otro))
+    pedir("PUT", ruta_b2, est, cambio(15,18), 403)
+    pedir("PUT", "/cursos/2/libreta/2/2", prof, cambio(15,18), 404)
+    pedir("PUT", ruta_b2, prof, cambio(21,18), 400)
+    pedir("PUT", ruta_b2, prof, cambio(0,None))
+    fila = pedir("GET", libreta, est)[1]
+    assert fila["parcial"] == 0 and fila["resultado"] is None and fila["registroParcial"]
+    pedir("PUT", ruta_b2, admin, cambio(16,18,0,None))
+    fila2 = pedir("GET", libreta, est)[1]
+    assert fila2["resultado"] == 17.2 and fila2["registroParcial"] == fila["registroParcial"] and fila2["edicionParcial"]
+    pedir("PUT", ruta_b2, prof, cambio(14,16,0,None), 409)
+    assert pedir("GET", libreta, est)[0]["examenFinal"] is None
+    pedir("PUT", ruta_b2, admin, cambio(None,None,16,18))
     dni = str(80000000 + secrets.randbelow(10000000))
     u = dict(dni=dni, nombre="Prueba", apellido="Temporal", email=dni+"@aula.test", rol=3, password="Temporal123!")
     curso = dict(nombre="Prueba "+dni, descripcion="Ensayo funcional", seccion=2)
@@ -78,12 +95,12 @@ def pruebas():
         n = next(n for n in notas if n["nombre"] == nota["nombre"])
         ruta_nota = "/cursos/1/notas/"+str(n["id"])
         pendientes.append((ruta_nota, prof))
-        assert float(n["promedio"]) == 17
+        assert float(n["promedio"]) == 17.2
         pedir("POST", "/cursos/1/notas", prof, nota, 409)
         pedir("POST", "/cursos/1/notas", prof, dict(nota, numero=4), 400)
         nota["calificacion"] = 20
         pedir("PUT", ruta_nota, prof, nota)
-        assert float(pedir("GET", "/cursos/1/notas", est)[0]["promedio"]) == 18
+        assert float(pedir("GET", "/cursos/1/notas", est)[0]["promedio"]) == 18.4
         pedir("GET", "/cursos/1/notas", otro, esperado=404)
     finally:
         for ruta, token in reversed(pendientes):

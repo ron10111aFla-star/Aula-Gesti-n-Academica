@@ -1,0 +1,9 @@
+AULA IDAT | Cuentas de demostración de 02_demo.sql
+
+Perfil           DNI          Contraseña
+Administrador    71000001     AulaDemo2026!
+Profesor         71000002     AulaDemo2026!
+Estudiante A     71000003     AulaDemo2026!
+Estudiante B     71000004     AulaDemo2026!
+
+Ingreso local: http://localhost:4200/login

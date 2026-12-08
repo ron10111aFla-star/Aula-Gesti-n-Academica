@@ -265,3 +265,15 @@ summary {
     grid-template-columns: 1fr;
   }
 }
+
+:root {color:#182f4f;background:#f3f6fb}
+h1,h2,.marca,.metricas strong {font-family:"Segoe UI",Arial,sans-serif;font-weight:700}
+h1 {font-size:clamp(2.2rem,4vw,3.4rem)}
+header {border-top:4px solid #194797;border-bottom:1px solid #d6dfec}
+.marca,a,.texto,small {color:#174991}
+nav a {color:#273e60}.activo {border-color:#eb6336}
+button,.boton {background:#164897;border-color:#164897}
+.sec {background:white;color:#164897}.texto {background:transparent;border:0}
+.portada {background:#152f59;border-top:8px solid #f47645}
+.portada small,.portada .marca {color:#fff}
+th {background:#e9eff9}td,th{border-bottom-color:#dbe4ef}

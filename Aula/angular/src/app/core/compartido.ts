@@ -19,8 +19,8 @@ export class NombreRolPipe implements PipeTransform {
 }
 @Directive({
   selector: "[notaBaja]",
-  host: { "[class.nota-baja]": "notaBaja < 11" },
+  host: { "[class.nota-baja]": "notaBaja !== null && notaBaja < 11" },
 })
 export class NotaBajaDirective {
-  @Input({ required: true }) notaBaja = 0;
+  @Input({ required: true }) notaBaja: number | null = null;
 }

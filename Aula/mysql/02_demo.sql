@@ -12,7 +12,7 @@ INSERT INTO seccion VALUES (1,'A','2026-II',30,1),(2,'B','2026-II',30,1);
 INSERT INTO curso (id_curso,id_seccion,nombre,descripcion) VALUES (1,1,'Desarrollo de interfaces','Aplicaciones web con Angular'),(2,2,'Base de datos','Modelo relacional y SQL');
 INSERT INTO asignacion_curso (id_docente,id_curso) VALUES (1,1);
 INSERT INTO matricula (id_alumno,id_seccion,fecha_matricula) VALUES (1,1,CURRENT_DATE),(2,2,CURRENT_DATE);
-INSERT INTO nota_curso (id_curso,id_alumno,numero,nombre_evaluacion,calificacion) VALUES (1,1,1,'Práctica inicial',16);
+INSERT INTO nota_curso (id_curso,id_alumno,numero,nombre_evaluacion,calificacion,ponderacion) VALUES (1,1,1,'Parcial',16,40);
 INSERT INTO aula_idat.seccion
     (nombre_seccion, periodo_academico, capacidad_maxima, estado)
 VALUES

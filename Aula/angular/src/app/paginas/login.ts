@@ -8,7 +8,7 @@ import { AuthService } from "../core/seguridad";
   imports: [FormsModule],
   template: ` <main class="acceso">
     <section class="portada">
-      <strong class="marca">Aula</strong>
+      <strong class="marca">IDAT · Aula</strong>
       <div>
         <small>Institución educativa</small>
         <h1>Gestión<br />académica</h1>

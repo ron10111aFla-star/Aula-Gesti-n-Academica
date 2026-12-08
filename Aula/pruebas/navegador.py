@@ -1,15 +1,22 @@
 from playwright.sync_api import sync_playwright, expect
+from pathlib import Path
 import uuid
 import os
 with sync_playwright() as w:
  b=w.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--no-sandbox','--disable-dev-shm-usage'])
- p=b.new_page();errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(10000)
+ p=b.new_page(viewport={"width":1250,"height":850});errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.set_default_timeout(10000)
  def ok(s):print('OK '+s,flush=True)
+ def captura(nombre, elemento=None):
+  if os.getenv("AULA_CAPTURAS"):
+   archivo=Path(os.environ["AULA_CAPTURAS"])/(nombre+".png")
+   archivo.parent.mkdir(parents=True,exist_ok=True)
+   (elemento or p).screenshot(path=str(archivo))
  def login(d):
   p.get_by_label('DNI',exact=True).fill(d);p.get_by_label('Contraseña',exact=True).fill('AulaDemo2026!');p.get_by_role('button',name='Ingresar').click()
  def go(path):p.goto('http://127.0.0.1:4200'+path)
  go('/dashboard/usuarios');expect(p.get_by_role('heading',name='Iniciar sesión')).to_be_visible();ok('Ruta privada sin sesión redirige al login')
- login('71000001');expect(p.get_by_role('heading',name='Resumen académico')).to_be_visible();ok('Login y reporte del administrador')
+ captura('login');login('71000001');expect(p.get_by_role('heading',name='Resumen académico')).to_be_visible();ok('Login y reporte del administrador')
+ p.get_by_text('Cuentas de demostración').click();captura('panel',p.locator('main'))
  go('/login');expect(p.get_by_role('heading',name='Resumen académico')).to_be_visible();ok('LoginGuard devuelve al panel')
  p.get_by_role('link',name='Usuarios',exact=True).click();p.get_by_role('button',name='Nuevo usuario').click()
  dni=str(90000000+int(uuid.uuid4().hex[:6],16)%10000000)
@@ -21,17 +28,32 @@ with sync_playwright() as w:
  name='Taller '+dni;p.get_by_label('Nombre del curso').fill(name);p.get_by_role('button',name='Guardar').click();row=p.get_by_role('row').filter(has_text=name);expect(row).to_be_visible()
  row.get_by_text('Editar').click();p.get_by_label('Nombre del curso').fill(name+' B');p.get_by_role('button',name='Guardar').click();expect(row).to_contain_text(name+' B')
  row.get_by_text('Eliminar').click();expect(row).to_have_count(0);ok('CRUD de cursos desde la tabla')
+ go('/dashboard/cursos/1');p.get_by_text('Editar notas').click()
+ p.get_by_label('Nota final',exact=True).fill('18');captura('admin',p.locator('aula-libreta'))
+ p.get_by_role('button',name='Guardar',exact=True).click();expect(p.get_by_text('17.2',exact=True).first).to_be_visible();ok('Administrador guarda el final y obtiene 17.2')
  p.get_by_text('Salir',exact=True).click();login('71000002');expect(p.get_by_role('heading',name='Panel docente')).to_be_visible()
- p.get_by_text('Ver mis cursos').click();p.get_by_text('Ver detalle').click();p.get_by_text('Registrar nota').click()
- p.get_by_label('Número de evaluación').select_option(label='2');p.get_by_label('Evaluación',exact=True).fill('Práctica de navegador')
- p.get_by_label('Calificación (0–20)').fill('18');p.get_by_role('button',name='Guardar').click();row=p.get_by_role('row').filter(has_text='Práctica de navegador');expect(row).to_contain_text('17')
- row.get_by_text('Eliminar').click();expect(row).to_have_count(0);ok('Profesor registra nota y consulta el promedio')
+ p.get_by_text('Ver mis cursos').click();p.get_by_text('Ver detalle').click()
+ p.get_by_label('Bimestre',exact=True).select_option(label='Bimestre 2');p.get_by_text('Editar notas').click()
+ p.get_by_label('Nota parcial').fill('18');p.get_by_label('Nota final').fill('20');p.get_by_role('button',name='Guardar',exact=True).click()
+ expect(p.get_by_text('19.2',exact=True).first).to_be_visible()
+ p.get_by_text('Editar notas').click();p.get_by_label('Nota final').fill('19');p.get_by_role('button',name='Guardar',exact=True).click()
+ expect(p.get_by_text('18.6',exact=True).first).to_be_visible();expect(p.get_by_text('Edición',exact=False).first).to_be_visible()
+ captura('docente',p.locator('aula-libreta'));ok('Docente registra, corrige y consulta la hora de edición')
  go('/dashboard/usuarios');expect(p.get_by_role('heading',name='Acceso denegado')).to_be_visible();ok('RoleGuard rechaza URL administrativa')
  go('/dashboard');p.get_by_text('Salir',exact=True).click();login('71000003');expect(p.get_by_role('heading',name='Panel del estudiante')).to_be_visible();p.get_by_text('Ver mis cursos').click()
- p.get_by_text('Ver detalle').click();expect(p.get_by_text('1 · Práctica inicial')).to_be_visible();expect(p.get_by_text('Registrar nota')).to_have_count(0);ok('Estudiante consulta su nota')
+ p.get_by_text('Ver detalle').click();expect(p.get_by_text('17.2',exact=True).first).to_be_visible();expect(p.get_by_text('Editar notas')).to_have_count(0)
+ captura('estudiante',p.locator('aula-libreta'));ok('Estudiante consulta su resultado y gráfica en modo lectura')
+ p.get_by_label('Bimestre',exact=True).select_option(label='Bimestre 3');expect(p.get_by_text('No calificado',exact=True)).to_have_count(3)
+ captura('pendiente',p.locator('.tabla'));ok('Bimestre sin evaluar aparece pendiente')
  go('/dashboard/cursos/2');expect(p.get_by_text('Curso no disponible para tu cuenta.')).to_be_visible();ok('Curso ajeno fuera de alcance')
  go('/ruta-inexistente');expect(p.get_by_role('heading',name='Página no encontrada')).to_be_visible();ok('Ruta inexistente')
  go('/dashboard');p.get_by_text('Salir',exact=True).click()
+ login('71000001');expect(p.get_by_role('heading',name='Resumen académico')).to_be_visible();go('/dashboard/cursos/1')
+ for bim,campos in [('Bimestre 1',['Nota final']),('Bimestre 2',['Nota parcial','Nota final'])]:
+  p.get_by_label('Bimestre',exact=True).select_option(label=bim);p.get_by_text('Editar notas').click()
+  for campo in campos:p.get_by_label(campo,exact=True).fill('')
+  p.get_by_role('button',name='Guardar',exact=True).click();expect(p.get_by_text('Editar notas')).to_be_visible()
+ p.get_by_text('Salir',exact=True).click()
  p.clock.install();login('71000003');expect(p.get_by_role('heading',name='Panel del estudiante')).to_be_visible()
  p.clock.fast_forward(3601000);expect(p.get_by_role('heading',name='Iniciar sesión')).to_be_visible();ok('Expiración de la sesión y retorno al login')
  assert not errors,errors

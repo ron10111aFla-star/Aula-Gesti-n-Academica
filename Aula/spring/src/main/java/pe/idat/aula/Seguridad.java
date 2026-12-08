@@ -46,7 +46,7 @@ class Seguridad {
                 a.requestMatchers("/api/login")
                     .permitAll()
                     .requestMatchers(
-                        "/api/usuarios/**", "/api/gestion/**", "/api/reporte", "/api/secciones")
+                        "/api/usuarios/**", "/api/gestion/**", "/api/reporte", "/api/secciones", "/api/secciones/**")
                     .hasRole("ADMIN")
                     .requestMatchers("/api/**")
                     .authenticated()

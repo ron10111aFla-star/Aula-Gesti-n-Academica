@@ -7,8 +7,7 @@ import { RouterLink } from "@angular/router";
   template: `<small>Gestión académica</small>
     <h1>Panel docente</h1>
     <p>
-      Consulta los alumnos de tus cursos y registra hasta tres evaluaciones por
-      estudiante.
+      Consulta los alumnos de tus cursos y registra el parcial y el examen final de cada bimestre.
     </p>
     <a class="boton" routerLink="../cursos">Ver mis cursos</a>`,
 })

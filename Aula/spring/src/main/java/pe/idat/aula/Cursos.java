@@ -22,7 +22,7 @@ class Cursos {
 
   record Nota(
       @Positive int alumno,
-      @Min(1) @Max(3) int numero,
+      @Min(1) @Max(2) int numero,
       @NotBlank @Size(max = 100) String nombre,
       @NotNull @DecimalMin("0") @DecimalMax("20") @Digits(integer = 2, fraction = 2)
           BigDecimal calificacion) {}
@@ -73,6 +73,39 @@ class Cursos {
         db.queryForList(BASE + alcance(a) + " AND c.id_curso=?", Integer.valueOf(a.getName()), id);
     if (filas.isEmpty()) throw new ResponseStatusException(NOT_FOUND);
     return filas.get(0);
+  }
+
+  record NuevaSeccion(@NotBlank @Size(max=50) String nombre,
+                      @NotBlank @Size(max=20) String periodo,
+                      @Positive int capacidad) {}
+
+  @PostMapping("/secciones")
+  @ResponseStatus(CREATED)
+  @Transactional
+  Map<String,Object> crearSeccion(@Valid @RequestBody NuevaSeccion nueva) {
+    String nombre = nueva.nombre().trim();
+    String periodo = nueva.periodo().trim();
+    try {
+      db.update("INSERT INTO seccion(nombre_seccion,periodo_academico,capacidad_maxima) VALUES(?,?,?)",
+          nombre, periodo, nueva.capacidad());
+    } catch (org.springframework.dao.DuplicateKeyException e) {
+      throw new ResponseStatusException(CONFLICT, "Ya existe esa sección para el período indicado.");
+    }
+    return db.queryForMap("""
+        SELECT id_seccion id, CONCAT(nombre_seccion,' · ',periodo_academico) nombre FROM seccion
+        WHERE nombre_seccion=? AND periodo_academico=?
+        """, nombre, periodo);
+  }
+
+  @DeleteMapping("/secciones/{id}")
+  @ResponseStatus(NO_CONTENT)
+  void eliminarSeccion(@PathVariable int id) {
+    try {
+      if (db.update("DELETE FROM seccion WHERE id_seccion=?", id) == 0)
+        throw new ResponseStatusException(NOT_FOUND, "La sección ya no existe.");
+    } catch (org.springframework.dao.DataIntegrityViolationException e) {
+      throw new ResponseStatusException(CONFLICT, "La sección tiene cursos o matrículas vinculados y se conserva su historial.");
+    }
   }
 
   @GetMapping("/secciones")
@@ -140,10 +173,10 @@ class Cursos {
         """
         SELECT n.id_nota id,n.id_alumno alumno,CONCAT(u.apellido,', ',u.nombre) estudiante,
             n.numero,n.nombre_evaluacion nombre,n.calificacion,
-            ROUND(SUM(n.calificacion*n.ponderacion) OVER(PARTITION BY n.id_alumno) /
-                  SUM(n.ponderacion) OVER(PARTITION BY n.id_alumno),2) promedio
+            ROUND(MAX(CASE WHEN n.numero=1 THEN n.calificacion END) OVER(PARTITION BY n.id_alumno)*0.4 +
+                  MAX(CASE WHEN n.numero=2 THEN n.calificacion END) OVER(PARTITION BY n.id_alumno)*0.6,2) promedio
         FROM nota_curso n JOIN alumno al USING(id_alumno) JOIN usuario u USING(id_usuario)
-        WHERE n.id_curso=?
+        WHERE n.id_curso=? AND n.bimestre=1
         """;
     return rol(a, "ESTUDIANTE")
         ? db.queryForList(sql + " AND u.id_usuario=? ORDER BY n.numero", id, a.getName())
@@ -164,13 +197,13 @@ class Cursos {
   void agregarNota(@PathVariable int id, @Valid @RequestBody Nota n, Authentication a) {
     validarNota(id, n, a);
     db.update(
-        "INSERT INTO nota_curso(id_curso,id_alumno,numero,nombre_evaluacion,calificacion)"
-            + " VALUES(?,?,?,?,?)",
+        "INSERT INTO nota_curso(id_curso,id_alumno,numero,nombre_evaluacion,calificacion,ponderacion)"
+            + " VALUES(?,?,?,?,?,?)",
         id,
         n.alumno(),
         n.numero(),
         n.nombre().trim(),
-        n.calificacion());
+        n.calificacion(), n.numero()==1?40:60);
   }
 
   @PutMapping("/cursos/{id}/notas/{nota}")
@@ -179,11 +212,11 @@ class Cursos {
       @PathVariable int id, @PathVariable int nota, @Valid @RequestBody Nota n, Authentication a) {
     validarNota(id, n, a);
     if (db.update(
-            "UPDATE nota_curso SET numero=?,nombre_evaluacion=?,calificacion=? WHERE id_curso=? AND"
+            "UPDATE nota_curso SET numero=?,nombre_evaluacion=?,calificacion=?,ponderacion=?,fecha_actualizacion=CURRENT_TIMESTAMP WHERE bimestre=1 AND numero IN (1,2) AND id_curso=? AND"
                 + " id_nota=? AND id_alumno=?",
             n.numero(),
             n.nombre().trim(),
-            n.calificacion(),
+            n.calificacion(), n.numero()==1?40:60,
             id,
             nota,
             n.alumno())
@@ -195,7 +228,7 @@ class Cursos {
   void eliminarNota(@PathVariable int id, @PathVariable int nota, Authentication a) {
     exigir(a, "PROFESOR");
     detalle(id, a);
-    if (db.update("DELETE FROM nota_curso WHERE id_nota=? AND id_curso=?", nota, id) == 0)
+    if (db.update("DELETE FROM nota_curso WHERE bimestre=1 AND numero IN (1,2) AND id_nota=? AND id_curso=?", nota, id) == 0)
       throw new ResponseStatusException(NOT_FOUND);
   }
 

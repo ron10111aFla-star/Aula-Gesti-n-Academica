@@ -39,3 +39,18 @@ export interface Reporte {
   matriculas: number;
   notas: number;
 }
+
+export interface FilaLibreta {
+  alumno: number;
+  estudiante: string;
+  bimestre: number;
+  parcial: number | null;
+  examenFinal: number | null;
+  resultado: number | null;
+  registroParcial: number | null;
+  registroFinal: number | null;
+  edicionParcial: number | null;
+  edicionFinal: number | null;
+  historica: number | null;
+  tituloHistorico: string | null;
+}

@@ -1,3 +1,7 @@
+AULA IDAT | Ejecución de diciembre de 2026
+Angular 22 · Spring Boot 4.0.7 · MySQL 8.4.13 · Java 21
+
+API REST
 OK 401 GET /cursos
 OK 401 POST /login
 OK 200 POST /login
@@ -17,37 +21,103 @@ OK 403 GET /gestion/cursos/1/participantes
 OK 409 POST /gestion/cursos/1/docentes
 OK 400 POST /gestion/cursos/1/matriculas
 OK 409 DELETE /usuarios/1
+OK 200 GET /cursos/2/libreta
+OK 403 PUT /cursos/1/libreta/1/2
+OK 404 PUT /cursos/2/libreta/2/2
+OK 400 PUT /cursos/1/libreta/1/2
+OK 200 PUT /cursos/1/libreta/1/2
+OK 200 GET /cursos/1/libreta
+OK 200 PUT /cursos/1/libreta/1/2
+OK 200 GET /cursos/1/libreta
+OK 409 PUT /cursos/1/libreta/1/2
+OK 200 GET /cursos/1/libreta
+OK 200 PUT /cursos/1/libreta/1/2
 OK 201 POST /usuarios
 OK 200 GET /usuarios
-OK 200 PUT /usuarios/5
+OK 200 PUT /usuarios/10
 OK 200 GET /usuarios
 OK 409 POST /usuarios
 OK 403 POST /cursos
 OK 201 POST /cursos
 OK 200 GET /cursos
-OK 200 PUT /cursos/3
-OK 200 GET /cursos/3
+OK 200 PUT /cursos/7
+OK 200 GET /cursos/7
 OK 201 POST /cursos/1/notas
 OK 200 GET /cursos/1/notas
 OK 409 POST /cursos/1/notas
 OK 400 POST /cursos/1/notas
-OK 200 PUT /cursos/1/notas/2
+OK 200 PUT /cursos/1/notas/14
 OK 200 GET /cursos/1/notas
 OK 404 GET /cursos/1/notas
-OK 204 DELETE /cursos/1/notas/2
-OK 204 DELETE /cursos/3
-OK 204 DELETE /usuarios/5
+OK 204 DELETE /cursos/1/notas/14
+OK 204 DELETE /cursos/7
+OK 204 DELETE /usuarios/10
 OK 200 GET /usuarios
-OK 404 GET /cursos/3
-41 respuestas HTTP verificadas; datos temporales eliminados.
+OK 404 GET /cursos/7
+52 respuestas HTTP verificadas; datos temporales eliminados.
+
+CHROMIUM / ANGULAR
 OK Ruta privada sin sesión redirige al login
 OK Login y reporte del administrador
 OK LoginGuard devuelve al panel
 OK CRUD de usuarios desde la tabla
 OK CRUD de cursos desde la tabla
-OK Profesor registra nota y consulta el promedio
+OK Administrador guarda el final y obtiene 17.2
+OK Docente registra, corrige y consulta la hora de edición
 OK RoleGuard rechaza URL administrativa
-OK Estudiante consulta su nota
+OK Estudiante consulta su resultado y gráfica en modo lectura
+OK Bimestre sin evaluar aparece pendiente
 OK Curso ajeno fuera de alcance
 OK Ruta inexistente
 OK Expiración de la sesión y retorno al login
+
+MIGRACIÓN DEL ESQUEMA ANTERIOR
+Dos ejecuciones consecutivas en la copia de ensayo. Datos leídos después de la segunda ejecución:
+numero	bimestre	calificacion	ponderacion	nombre_evaluacion
+1	1	16.00	40.00	Práctica inicial
+2	1	19.00	60.00	Nota anterior
+3	1	15.00	1.00	Tercera anterior
+
+GESTIÓN DESDE EL PANEL ADMINISTRATIVO
+OK 200 POST /login
+OK 200 POST /login
+OK 200 POST /login
+OK 403 POST /secciones
+OK 400 POST /secciones
+OK 403 DELETE /gestion/cursos/1/docentes/71000002
+OK 201 POST /usuarios
+OK 201 POST /gestion/cursos/1/docentes
+OK 409 POST /secciones
+OK creación de sección, selección automática y guardado del curso
+OK 404 GET /cursos/1
+OK 200 GET /cursos/1
+OK retiro y reasignación de un profesor, manteniendo al otro
+OK 404 GET /cursos/1
+OK 200 GET /cursos/1/libreta
+OK retiro y rematrícula del estudiante con su nota original
+
+GESTIÓN Y ELIMINACIÓN DE SECCIONES
+OK 200 POST /login
+OK 200 POST /login
+OK 200 POST /login
+OK 403 POST /secciones
+OK 400 POST /secciones
+OK 403 DELETE /gestion/cursos/1/docentes/71000002
+OK 201 POST /usuarios
+OK 201 POST /gestion/cursos/1/docentes
+OK 409 POST /secciones
+OK 200 GET /secciones
+OK 403 DELETE /secciones/4
+OK 403 DELETE /secciones/4
+OK 200 GET /secciones
+OK cancelar, eliminar, verificar persistencia, proteger sección con cursos y recrear sección
+OK creación de sección, selección automática y guardado del curso
+OK 404 GET /cursos/1
+OK 200 GET /cursos/1
+OK retiro y reasignación de un profesor, manteniendo al otro
+OK 404 GET /cursos/1
+OK 200 GET /cursos/1/libreta
+OK retiro y rematrícula del estudiante con su nota original
+
+Edición final: validación en el navegador
+OK libreta: cero y resultado 6.6 destacados; 11 y pendientes sin resaltar

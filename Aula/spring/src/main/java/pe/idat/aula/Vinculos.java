@@ -39,7 +39,16 @@ class Vinculos {
 
   @PostMapping("/docentes")
   @ResponseStatus(CREATED)
+  @Transactional
   void asignar(@PathVariable int curso, @Valid @RequestBody Persona persona) {
+    if (db.queryForList("SELECT id_curso FROM curso WHERE id_curso=? FOR UPDATE", Integer.class, curso).isEmpty())
+      throw new ResponseStatusException(NOT_FOUND);
+    int reactivados = db.update("""
+        UPDATE asignacion_curso ac JOIN docente d USING(id_docente) JOIN usuario u USING(id_usuario)
+        SET ac.estado=1, ac.fecha_asignacion=CURRENT_TIMESTAMP
+        WHERE ac.id_curso=? AND u.dni=? AND ac.estado=0 AND u.estado=1
+        """, curso, persona.dni());
+    if (reactivados > 0) return;
     int cantidad =
         db.update(
             """
@@ -74,6 +83,12 @@ class Vinculos {
             seccion)
         >= capacidad)
       throw new ResponseStatusException(CONFLICT, "La sección alcanzó su capacidad máxima.");
+    int reactivados = db.update("""
+        UPDATE matricula m JOIN alumno a USING(id_alumno) JOIN usuario u USING(id_usuario)
+        SET m.estado=1, m.fecha_matricula=CURRENT_DATE
+        WHERE m.id_seccion=? AND u.dni=? AND m.estado=0 AND u.estado=1
+        """, seccion, persona.dni());
+    if (reactivados > 0) return;
     int cantidad =
         db.update(
             """
@@ -86,5 +101,24 @@ class Vinculos {
     if (cantidad == 0)
       throw new ResponseStatusException(
           BAD_REQUEST, "No se encontró un estudiante activo con ese DNI.");
+  }
+
+  @DeleteMapping("/docentes/{dni}")
+  @ResponseStatus(NO_CONTENT)
+  void retirarDocente(@PathVariable int curso, @PathVariable String dni) {
+    db.update("""
+        UPDATE asignacion_curso ac JOIN docente d USING(id_docente) JOIN usuario u USING(id_usuario)
+        SET ac.estado=0 WHERE ac.id_curso=? AND u.dni=? AND ac.estado=1
+        """, curso, dni);
+  }
+
+  @DeleteMapping("/matriculas/{dni}")
+  @ResponseStatus(NO_CONTENT)
+  void retirarMatricula(@PathVariable int curso, @PathVariable String dni) {
+    db.update("""
+        UPDATE curso c JOIN matricula m USING(id_seccion)
+        JOIN alumno a USING(id_alumno) JOIN usuario u USING(id_usuario)
+        SET m.estado=0 WHERE c.id_curso=? AND u.dni=? AND m.estado=1
+        """, curso, dni);
   }
 }

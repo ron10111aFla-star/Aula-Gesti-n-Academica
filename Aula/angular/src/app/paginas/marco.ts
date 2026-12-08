@@ -7,7 +7,7 @@ import { NombreRolPipe } from "../core/compartido";
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [RouterLink, RouterLinkActive, RouterOutlet, NombreRolPipe],
   template: ` <header>
-      <a class="marca" [routerLink]="auth.inicio">Aula</a>
+      <a class="marca" [routerLink]="auth.inicio">IDAT · Aula</a>
       <nav>
         <a [routerLink]="auth.inicio" routerLinkActive="activo">Panel</a
         ><a routerLink="/dashboard/cursos" routerLinkActive="activo">Cursos</a>
